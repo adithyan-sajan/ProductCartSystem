@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Product Cart System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous" />
+  </head>
+  <body>
+    <h1 class="text-center">Product Cart System</h1>
+    <hr />
+
+    <!-- cards container -->
+    <h2 class="m-5">Available Products</h2>
+    <div id="productContainer" class="row container-fluid ms-5 gap-2"></div>
+    <h2 class="m-5">My cart</h2>
+    <div id="cartContainer" class="row container-fluid ms-5 gap-2"></div>
+    <h2  class="container m-5" id="total"></h2>
+  </body>
+  <script>
+    let cartlocal = sessionStorage.getItem("cart");
+    let cart = JSON.parse(cartlocal) || [];
+    console.log(cart);
+    const getData = async () => {
+      let resp = await fetch("https://fakestoreapi.com/products");
+      let data = await resp.json();
+      data.forEach((element) => {
+        productContainer.innerHTML += `
+        <div class="card col-3" style="width: 18rem">
+        <img style="width: 200px;"  src=${element.image} class="card-img-top" alt="..." />
+        <div class="card-body d-flex flex-column">
+          <h3 class="card-title">${element.title}</h3>
+          <p class="card-text">${element.category}$</p>
+          <p class="card-text">${element.price}$</p>
+          <button onclick="addToCart(${element.id})" class="btn btn-primary mt-auto">Add to cart</button>
+        </div>
+        </div>
+        `;
+      });
+    };
+
+    const populateCart = async () => {
+      let resp = await fetch("https://fakestoreapi.com/products");
+      let data = await resp.json();
+      let cartOnlyData = data.filter((eachOrder) => cart.includes(eachOrder.id));
+      cartContainer.innerHTML = "";
+      let totalPrice = 0;
+      cartOnlyData.forEach((element) => {
+        totalPrice += element.price;
+        cartContainer.innerHTML += `
+        <div class="card col-3" style="width: 18rem">
+        <img style="width: 200px;"  src=${element.image} class="card-img-top" alt="..." />
+        <div class="card-body d-flex flex-column">
+          <h3 class="card-title">${element.title}</h3>
+          <p class="card-text">${element.category}$</p>
+          <p class="card-text">${element.price}$</p>
+          <button onclick="removeFromCart(${element.id})" class="btn btn-danger mt-auto">Remove from cart</button>
+        </div>
+        </div>
+        `;
+      });
+      total.innerText = `Total:${totalPrice}`;
+    };
+    getData();
+    populateCart();
+    const addToCart = (id) => {
+      if (!cart.includes(id)) {
+        cart.push(id);
+      }
+      populateCart();
+      jsonCart = JSON.stringify(cart);
+      sessionStorage.setItem("cart", jsonCart);
+    };
+
+    const removeFromCart = (id) => {
+      let index = cart.indexOf(id);
+      cart.splice(index, 1);
+      populateCart();
+      jsonCart = JSON.stringify(cart);
+      sessionStorage.setItem("cart", jsonCart);
+    };
+  </script>
+</html>
